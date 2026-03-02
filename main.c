@@ -7,12 +7,12 @@ int main(void) {
     DDRD |= _BV(LED_PIN); // Sätt PD1 till output
     DDRD &= ~_BV(PD2); // Sätt PD2 (INT0 pinnen) till input
 
-    /* Vi ska trigga på en falling edge, vilket betyder att vi vill sätta ISC01 till 1 och ISC00 till 0
+    /* Som en variant triggar vi nu på VARJE edge, vilket betyder att vi vill sätta ISC01 till 0 och ISC00 till 1
         i EICRA-registret (enligt sida 54).
-        ISC00 bör redan vara 0, men för säkerhets skull sätter vi den också.
+        ISC01 bör redan vara 0, men för säkerhets skull sätter vi den också.
     */
-    EICRA |= _BV(ISC01);
-    EICRA &= ~_BV(ISC00);
+    EICRA |= _BV(ISC00);
+    EICRA &= ~_BV(ISC01);
 
     // Nästa steg för att slå igång INT0 är att sätta rätt bit i EIMSK (enligt sida 55)
     EIMSK |= _BV(INT0);
@@ -23,5 +23,5 @@ int main(void) {
 }
 
 ISR (INT0_vect) {
-    PORTD |= _BV(LED_PIN); // Tänd LEDn när INT0 triggar
+    PORTD ^= _BV(LED_PIN); // Flippa utsignalen till LEDn när INT0 triggar
 }
